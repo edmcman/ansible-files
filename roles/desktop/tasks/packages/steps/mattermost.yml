@@ -28,3 +28,40 @@
   ansible.builtin.apt:
     name: mattermost-desktop
     state: present
+
+- name: Configure the Mattermost AppArmor profile
+  when:
+    - ansible_facts.distribution == 'Ubuntu'
+    - ansible_facts.distribution_version is version('24.04', '>=')
+    - not ansible_check_mode
+  block:
+    - name: Install the bundled Mattermost AppArmor profile
+      ansible.builtin.copy:
+        src: /opt/Mattermost/resources/apparmor-profile
+        dest: /etc/apparmor.d/com.Mattermost.Desktop
+        remote_src: true
+        owner: root
+        group: root
+        mode: '0644'
+        validate: /usr/sbin/apparmor_parser --skip-kernel-load --skip-read-cache %s
+      register: mattermost_apparmor_profile
+
+    - name: Check whether the Mattermost AppArmor profile is loaded
+      ansible.builtin.command:
+        argv:
+          - grep
+          - -q
+          - '^com\.Mattermost\.Desktop ('
+          - /sys/kernel/security/apparmor/profiles
+      register: mattermost_apparmor_loaded
+      changed_when: false
+      failed_when: mattermost_apparmor_loaded.rc not in [0, 1]
+
+    - name: Load the Mattermost AppArmor profile
+      ansible.builtin.command:
+        argv:
+          - /usr/sbin/apparmor_parser
+          - --replace
+          - --skip-read-cache
+          - /etc/apparmor.d/com.Mattermost.Desktop
+      when: mattermost_apparmor_profile.changed or mattermost_apparmor_loaded.rc == 1
