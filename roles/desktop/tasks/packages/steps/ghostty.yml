@@ -1,0 +1,53 @@
+- name: Install Ghostty
+  community.general.snap:
+    name: ghostty
+    classic: true
+
+- name: Install Ghostty terminal launcher
+  ansible.builtin.copy:
+    dest: /usr/local/bin/ghostty-terminal
+    content: |
+      #!/bin/sh
+      exec /snap/bin/ghostty "$@"
+    owner: root
+    group: root
+    mode: '0755'
+  register: ghostty_terminal_launcher
+
+- name: Select Ghostty as the default terminal
+  community.general.alternatives:
+    name: x-terminal-emulator
+    link: /usr/bin/x-terminal-emulator
+    path: /usr/local/bin/ghostty-terminal
+    priority: 50
+    state: selected
+  when: not ansible_check_mode or ghostty_terminal_launcher is not changed
+
+- name: Use the system default terminal in GNOME
+  community.general.dconf:
+    key: /org/gnome/desktop/default-applications/terminal/exec
+    value: "'x-terminal-emulator'"
+  become: false
+
+- name: Configure Ghostty font
+  become: false
+  tags: [ghostty-font]
+  vars:
+    ghostty_config_dir: "/home/{{ user_name }}/.config/ghostty"
+  block:
+    - name: Create Ghostty config directory
+      ansible.builtin.file:
+        path: "{{ ghostty_config_dir }}"
+        state: directory
+        mode: '0755'
+
+    - name: Set Ghostty font family and size
+      ansible.builtin.blockinfile:
+        path: "{{ ghostty_config_dir }}/config.ghostty"
+        create: true
+        marker: '# {mark} ANSIBLE MANAGED FONT SETTINGS'
+        block: |
+          font-family = ""
+          font-family = {{ terminal_font_family }}
+          font-size = {{ terminal_font_size }}
+        mode: '0644'

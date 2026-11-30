@@ -23,6 +23,9 @@ desktop_apt_packages:
 
 # https://gist.github.com/carlwgeorge/c560a532b6929f49d9c0df52f75a68ae
 
+terminal_font_family: Hack Nerd Font Mono
+terminal_font_size: 21
+
 dconf_settings:
   - key: /org/gnome/desktop/peripherals/touchpad/natural-scroll
     value: false
@@ -34,10 +37,7 @@ dconf_settings:
     value: "'full'"
 
   - key: /org/gnome/desktop/interface/monospace-font-name
-    #value: "'JetBrainsMono Nerd Font Regular 14'"
-    #value: "'SauceCodePro Nerd Font Mono 14'"
-    #value: "'Inconsolata Nerd Font Mono 14'"
-    value: "'Hack Nerd Font Mono 21'"
+    value: "'{{ terminal_font_family }} {{ terminal_font_size }}'"
 
   - key: /org/gnome/desktop/interface/font-name
     value: "'Ubuntu Nerd Font 14'"
