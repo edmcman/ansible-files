@@ -2,3 +2,12 @@
 git_user_name: "Edward J. Schwartz"
 git_user_email: "edmcman@cmu.edu"
 user_name: "ed"
+yubikey_piv_certificate: |
+  -----BEGIN CERTIFICATE-----
+  MIIBGTCBwKADAgECAhQLSn35LHdQSje2U1k79SXsXKmywjAKBggqhkjOPQQDAjAN
+  MQswCQYDVQQDDAJlZDAeFw0yNjExMzAxNDMyNDZaFw0zNjExMjcxNDMyNDZaMA0x
+  CzAJBgNVBAMMAmVkMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEqCg5WwX8/mVM
+  rTXHpRCcW/YH1/RR4+oMfzTByXHGqKmSztLfJ0VmovlmwBA/6FK1b5dTFPq9bT7x
+  Qiu6OO2chTAKBggqhkjOPQQDAgNIADBFAiEAkRos/dP3wQ8BrIrcZ2UmoGkWRj4Y
+  D/7NMLW8Wjcd4xACIGUvV48D8kPF3H0uHcifn9qYnaB20PbmTT2n4Q2i9MFs
+  -----END CERTIFICATE-----

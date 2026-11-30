@@ -1,0 +1,81 @@
+# GDM's default smartcard PAM stack needs sssd; pam_p11 instead checks the
+# YubiKey's PIV certificate against ~/.eid/authorized_certificates.
+- name: Install pam_p11
+  apt:
+    name: libpam-p11
+
+- name: Check installed package versions
+  package_facts:
+
+# libp11 0.4.11 (Ubuntu 22.04) predates its OpenSSL 3 support, so pam_p11 can't sign with
+# any key ("Error verifying key"); 0.4.12 fixes it. 0.4.12 also shrinks PKCS11_KEY without
+# bumping the soname, so pam_p11 must be rebuilt against it. Rebuild both from Debian, in order.
+- name: Backport libp11 and pam_p11 from Debian
+  vars:
+    backports:
+      - name: libp11
+        version: 0.4.12-0.1
+        pool: libp/libp11
+        debs: [libp11-3, libp11-dev]
+        files:
+          - { file: libp11_0.4.12-0.1.dsc, sha256: c808a2ed7abac6f6ef3c64b0b0c0cdcc94e9c2e89a8d2017b013e9a021be036e }
+          - { file: libp11_0.4.12.orig.tar.gz, sha256: 1e1a2533b3fcc45fde4da64c9c00261b1047f14c3f911377ebd1b147b3321cfd }
+          - { file: libp11_0.4.12.orig.tar.gz.asc, sha256: b0f124ad5db1344969438098a765a3fd884622a1a181facfad83c34868f7c776 }
+          - { file: libp11_0.4.12-0.1.debian.tar.xz, sha256: 43e5fad882a6b2c60cdc92b862e0c839932df33a223f8c51c0e615fd5ab2c78b }
+      - name: pam-p11
+        version: 0.3.1-1.2
+        pool: p/pam-p11
+        debs: [libpam-p11]
+        files:
+          - { file: pam-p11_0.3.1-1.2.dsc, sha256: 1ff7e9e9df320cba5e287a9a9425b415e968178667c7d26708b8a9d14a54e100 }
+          - { file: pam-p11_0.3.1.orig.tar.gz, sha256: d0114f20e98447548eaf591ea77dfdf0c97c7502b4f2849f9e02480be21fb01f }
+          - { file: pam-p11_0.3.1-1.2.debian.tar.xz, sha256: 728635e891aae9be9f035b375e7ff992319f1ec01c744fe35e28253ceecf2ee0 }
+  block:
+    - name: Create backport build directory
+      file:
+        path: /usr/local/src/backports
+        state: directory
+
+    - name: Download backport sources
+      get_url:
+        url: "https://deb.debian.org/debian/pool/main/{{ item.0.pool }}/{{ item.1.file }}"
+        dest: "/usr/local/src/backports/{{ item.1.file }}"
+        checksum: "sha256:{{ item.1.sha256 }}"
+      loop: "{{ backports | subelements('files') }}"
+
+    - name: Build and install backports
+      when: ansible_facts.packages[item.debs[0]][0].version != item.version
+      shell: |
+        set -e
+        rm -rf {{ item.name }}
+        dpkg-source -x {{ item.name }}_{{ item.version }}.dsc {{ item.name }}
+        apt-get build-dep -y ./{{ item.name }}
+        (cd {{ item.name }} && dpkg-buildpackage -b -uc -us)
+        apt-get install -y{% for d in item.debs %} ./{{ d }}_{{ item.version }}_*.deb{% endfor %}
+      args:
+        chdir: /usr/local/src/backports
+      loop: "{{ backports }}"
+
+- name: Install pam_p11 GDM smartcard config
+  template:
+    src: gdm-smartcard-p11.j2
+    dest: /etc/pam.d/gdm-smartcard-p11
+
+- name: Prefer pam_p11 for GDM smartcard login
+  community.general.alternatives:
+    name: gdm-smartcard
+    link: /etc/pam.d/gdm-smartcard
+    path: /etc/pam.d/gdm-smartcard-p11
+    priority: 60
+
+- name: Create ~/.eid
+  become_user: "{{ user_name }}"
+  file:
+    path: "/home/{{ user_name }}/.eid"
+    state: directory
+
+- name: Authorize YubiKey PIV certificate
+  become_user: "{{ user_name }}"
+  copy:
+    content: "{{ yubikey_piv_certificate }}"
+    dest: "/home/{{ user_name }}/.eid/authorized_certificates"
