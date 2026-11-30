@@ -1,0 +1,7 @@
+binds {
+    Alt+F2 repeat=false hotkey-overlay-title="Open a terminal" { spawn "alacritty"; }
+    Alt+F3 repeat=false hotkey-overlay-title="Run a shell command" {
+        spawn-sh "cmd=$(fuzzel --dmenu --prompt='Run command: ' </dev/null) || exit; case $cmd in *[![:space:]]*) exec sh -c \"$cmd\" ;; esac"
+    }
+    Alt+F4 repeat=false hotkey-overlay-title="Run an application" { spawn "fuzzel"; }
+}

@@ -30,6 +30,7 @@
       - alacritty
       - fuzzel
       - waybar
+      - wdisplays
       - swaylock
       - playerctl
       - brightnessctl
@@ -47,6 +48,7 @@
         revision: b83eab900644e4c7c77982ce3d44cb490f0c5e1d
     niri_cache: "{{ ansible_facts.getent_passwd[user_name][4] }}/.cache/ansible-niri"
     niri_resources: "{{ niri_cache }}/{{ niri_projects[0].revision }}/resources"
+    niri_config_dir: "{{ ansible_facts.getent_passwd[user_name][4] }}/.config/niri"
   block:
     - name: Look up the desktop user home directory
       ansible.builtin.getent:
@@ -87,6 +89,38 @@
           environment:
             RUSTC: /usr/bin/rustc-1.91
           loop: "{{ niri_projects }}"
+
+        - name: Create the desktop user's Niri config directory
+          ansible.builtin.file:
+            path: "{{ niri_config_dir }}"
+            state: directory
+            mode: '0755'
+
+        - name: Seed the Niri config if missing
+          ansible.builtin.copy:
+            src: "{{ niri_resources }}/default-config.kdl"
+            dest: "{{ niri_config_dir }}/config.kdl"
+            remote_src: true
+            force: false
+            mode: '0644'
+
+        - name: Use the packaged Waybar service as the launcher
+          ansible.builtin.replace:
+            path: "{{ niri_config_dir }}/config.kdl"
+            regexp: '^([ \t]*)(spawn-at-startup[ \t]+"waybar"[ \t]*(?://[^\n]*)?)$'
+            replace: '\1// \2'
+
+        - name: Install Niri launcher shortcuts
+          ansible.builtin.copy:
+            src: niri-launchers.kdl
+            dest: "{{ niri_config_dir }}/niri-launchers.kdl"
+            mode: '0644'
+
+        - name: Include Niri launcher shortcuts
+          ansible.builtin.blockinfile:
+            path: "{{ niri_config_dir }}/config.kdl"
+            marker: "// {mark} ANSIBLE MANAGED NIRI LAUNCHERS"
+            block: include "niri-launchers.kdl"
 
     - name: Install release binaries
       ansible.builtin.copy:
