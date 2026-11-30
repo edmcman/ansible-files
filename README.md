@@ -22,7 +22,6 @@ user's profile.
 * Why doesn't session/exit work?  Also notion saved layout.
 * Install dorothy?
 * pyenv
-* wine office? https://ruados.github.io/articles/2021-05/office365-wine
 
 # Development notes
 

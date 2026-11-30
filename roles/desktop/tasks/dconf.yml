@@ -1,6 +1,6 @@
 - name: Ensure psutil is installed
-  pip:
-    name: psutil
+  apt:
+    name: python3-psutil
 
 - name: Apply dconf settings
   dconf:

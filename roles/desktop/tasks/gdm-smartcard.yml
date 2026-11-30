@@ -10,7 +10,9 @@
 # libp11 0.4.11 (Ubuntu 22.04) predates its OpenSSL 3 support, so pam_p11 can't sign with
 # any key ("Error verifying key"); 0.4.12 fixes it. 0.4.12 also shrinks PKCS11_KEY without
 # bumping the soname, so pam_p11 must be rebuilt against it. Rebuild both from Debian, in order.
+# Later releases ship libp11 >= 0.4.12.
 - name: Backport libp11 and pam_p11 from Debian
+  when: ansible_distribution_release == 'jammy'
   vars:
     backports:
       - name: libp11

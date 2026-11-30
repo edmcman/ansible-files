@@ -4,9 +4,10 @@
 
   - name: Add dropbox repo key
     ansible.builtin.get_url:
-      url: https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x1C61A2656FB57B7E4DE0F4C1FC918B335044912E
+      url: https://linux.dropbox.com/fedora/rpm-public-key.asc
       dest: /etc/apt/keyrings/dropbox.asc
-      checksum: sha256:230f13cc852501ec9226686f187232fc875cab16f8b183e62ae3594f1d77fd6d
+      mode: '0644'
+      force: true
 
   - name: Configure Dropbox repository
     ansible.builtin.copy:

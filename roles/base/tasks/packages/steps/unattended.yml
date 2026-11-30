@@ -27,7 +27,6 @@
           "site=cloud.r-project.org";
           "site=deb.packages.mattermost.com";
           "site=dl.google.com";
-          "site=dl.winehq.org";
           "site=download.docker.com";
           "site=linux.dropbox.com";
           "site=packages.adoptium.net";

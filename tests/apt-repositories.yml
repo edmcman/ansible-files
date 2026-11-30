@@ -9,7 +9,6 @@
         content: |
           deb http://apt.llvm.org/{{ ansible_distribution_release }} llvm-toolchain-{{ ansible_distribution_release }}-18 main
           deb [arch=amd64] http://apt.llvm.org/{{ ansible_distribution_release }} llvm-toolchain-{{ ansible_distribution_release }}-16 main
-          deb http://dl.winehq.org/wine-builds/ubuntu/ {{ ansible_distribution_release }} main
           deb [signed-by=/etc/apt/keyrings/packages.mozilla.org.asc] https://packages.mozilla.org/apt mozilla main
 
     - name: Migrate existing sources
@@ -25,7 +24,6 @@
         that:
           - (migrated_sources.content | b64decode | regex_findall('signed-by=/usr/share/keyrings/llvm-snapshot.asc') | length) == 2
           - "'arch=amd64 signed-by=/usr/share/keyrings/llvm-snapshot.asc' in (migrated_sources.content | b64decode)"
-          - "'signed-by=/usr/share/keyrings/winehq.asc' in (migrated_sources.content | b64decode)"
           - "'arch=' ~ native_architecture.stdout ~ ' signed-by=/etc/apt/keyrings/packages.mozilla.org.asc' in (migrated_sources.content | b64decode)"
 
     - name: Repeat source migration

@@ -1,10 +1,19 @@
-- name: Pin chrome in gnome
-  import_role:
-    name: gantsign.ansible-role-pin-to-launcher
+# Ubuntu's 10_ubuntu-settings override sets favorite-apps under [org.gnome.shell:ubuntu],
+# which beats a plain [org.gnome.shell] section in the Ubuntu session, so set both.
+- name: Pin apps to the GNOME dock
   vars:
-    pin_to_launcher: gnome
-    pin_to_launcher_favorites:
-      - application: 'google-chrome.desktop'
-      - application: 'code.desktop'
-      - application: 'mattermost-desktop.desktop'
-      # Zscaler?
+    favorite_apps: "{{ ['google-chrome.desktop', 'code.desktop', 'mattermost-desktop.desktop'] | to_json | replace('\"', \"'\") }}"
+  copy:
+    dest: /usr/share/glib-2.0/schemas/20_ansible_favorite_apps.gschema.override
+    content: |
+      [org.gnome.shell]
+      favorite-apps = {{ favorite_apps }}
+
+      [org.gnome.shell:ubuntu]
+      favorite-apps = {{ favorite_apps }}
+    mode: '0644'
+  register: favorite_apps_override
+
+- name: Compile GLib schemas
+  command: glib-compile-schemas /usr/share/glib-2.0/schemas
+  when: favorite_apps_override.changed
