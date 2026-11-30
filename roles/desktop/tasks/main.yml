@@ -24,7 +24,7 @@
   tags: [alacritty]
 - import_tasks: roles/desktop/tasks/niri.yml
   tags: [niri, never]
-  when: ansible_distribution == 'Ubuntu' and ansible_distribution_version == '24.04'
+  when: ansible_facts.distribution == 'Ubuntu' and ansible_facts.distribution_version == '24.04'
 
 
 - import_tasks: roles/desktop/tasks/packages/steps/beeper.yml
