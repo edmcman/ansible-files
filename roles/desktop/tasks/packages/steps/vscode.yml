@@ -1,5 +1,5 @@
 - name: Configure VS Code apt repository
-  when: ansible_os_family == 'Debian'
+  when: ansible_facts.os_family == 'Debian'
   block:
     - name: Ensure apt keyrings directory exists
       ansible.builtin.file:
@@ -54,3 +54,5 @@
   ansible.builtin.import_role:
     name: gantsign.visual-studio-code
     tasks_from: write-settings
+  vars:
+    ansible_distribution: "{{ ansible_facts.distribution }}"

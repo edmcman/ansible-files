@@ -7,8 +7,8 @@
         dest: /etc/apt/sources.list.d/legacy-test.list
         force: false
         content: |
-          deb http://apt.llvm.org/{{ ansible_distribution_release }} llvm-toolchain-{{ ansible_distribution_release }}-18 main
-          deb [arch=amd64] http://apt.llvm.org/{{ ansible_distribution_release }} llvm-toolchain-{{ ansible_distribution_release }}-16 main
+          deb http://apt.llvm.org/{{ ansible_facts.distribution_release }} llvm-toolchain-{{ ansible_facts.distribution_release }}-18 main
+          deb [arch=amd64] http://apt.llvm.org/{{ ansible_facts.distribution_release }} llvm-toolchain-{{ ansible_facts.distribution_release }}-16 main
           deb [signed-by=/etc/apt/keyrings/packages.mozilla.org.asc] https://packages.mozilla.org/apt mozilla main
 
     - name: Migrate existing sources
@@ -46,7 +46,7 @@
     - name: Seed legacy CRAN source
       ansible.builtin.copy:
         dest: /etc/apt/sources.list.d/legacy-cran.list
-        content: "deb https://cloud.r-project.org/bin/linux/ubuntu {{ ansible_distribution_release }}-cran40/\n"
+        content: "deb https://cloud.r-project.org/bin/linux/ubuntu {{ ansible_facts.distribution_release }}-cran40/\n"
 
     - name: Configure CRAN
       ansible.builtin.import_tasks: ../roles/base/tasks/packages/steps/cran.yml

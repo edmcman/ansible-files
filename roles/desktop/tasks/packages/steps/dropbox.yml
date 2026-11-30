@@ -26,4 +26,4 @@
       name: dropbox
       state: present
     
-  when: ansible_os_family == 'Debian'
+  when: ansible_facts.os_family == 'Debian'

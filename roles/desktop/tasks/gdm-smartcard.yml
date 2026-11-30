@@ -12,7 +12,7 @@
 # bumping the soname, so pam_p11 must be rebuilt against it. Rebuild both from Debian, in order.
 # Later releases ship libp11 >= 0.4.12.
 - name: Backport libp11 and pam_p11 from Debian
-  when: ansible_distribution_release == 'jammy'
+  when: ansible_facts.distribution_release == 'jammy'
   vars:
     backports:
       - name: libp11
