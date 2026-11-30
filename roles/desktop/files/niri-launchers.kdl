@@ -4,4 +4,7 @@ binds {
         spawn-sh "cmd=$(fuzzel --dmenu --prompt='Run command: ' </dev/null) || exit; case $cmd in *[![:space:]]*) exec sh -c \"$cmd\" ;; esac"
     }
     Alt+F4 repeat=false hotkey-overlay-title="Run an application" { spawn "fuzzel"; }
+    Mod+Shift+Space repeat=false hotkey-overlay-title="Search open windows" {
+        spawn-sh r#"exec sh "${XDG_CONFIG_HOME:-$HOME/.config}/niri/niri-window-search.sh""#
+    }
 }
