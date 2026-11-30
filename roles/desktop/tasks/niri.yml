@@ -1,0 +1,133 @@
+---
+- name: Install Niri dependencies
+  ansible.builtin.apt:
+    name:
+      - cargo-1.91
+      - rustc-1.91
+      - git
+      - gcc
+      - clang
+      - pkg-config
+      - libudev-dev
+      - libgbm-dev
+      - libxkbcommon-dev
+      - libegl1-mesa-dev
+      - libwayland-dev
+      - libinput-dev
+      - libdbus-1-dev
+      - libsystemd-dev
+      - libseat-dev
+      - libpipewire-0.3-dev
+      - libpango1.0-dev
+      - libdisplay-info-dev
+      - libxcb1-dev
+      - libxcb-cursor-dev
+      - libwayland-server0
+      - xwayland
+      - xdg-desktop-portal-gnome
+      - xdg-desktop-portal-gtk
+      - gnome-keyring
+      - alacritty
+      - fuzzel
+      - waybar
+      - swaylock
+      - playerctl
+      - brightnessctl
+    state: present
+
+- name: Build and install Niri
+  when: not ansible_check_mode
+  vars:
+    niri_projects:
+      - name: niri
+        repo: https://github.com/niri-wm/niri.git
+        revision: 8ed0da44d974c32c6877d2f4630c314da0717ecb
+      - name: xwayland-satellite
+        repo: https://github.com/Supreeeme/xwayland-satellite.git
+        revision: b83eab900644e4c7c77982ce3d44cb490f0c5e1d
+    niri_cache: "{{ ansible_facts.getent_passwd[user_name][4] }}/.cache/ansible-niri"
+    niri_resources: "{{ niri_cache }}/{{ niri_projects[0].revision }}/resources"
+  block:
+    - name: Look up the desktop user home directory
+      ansible.builtin.getent:
+        database: passwd
+        key: "{{ user_name }}"
+
+    - name: Build pinned compositor and Xwayland integration
+      become: true
+      become_user: "{{ user_name }}"
+      block:
+        - name: Create build cache
+          ansible.builtin.file:
+            path: "{{ niri_cache }}"
+            state: directory
+            mode: '0755'
+
+        - name: Check out pinned sources
+          ansible.builtin.git:
+            repo: "{{ item.repo }}"
+            dest: "{{ niri_cache }}/{{ item.revision }}"
+            version: "{{ item.revision }}"
+            update: false
+          loop: "{{ niri_projects }}"
+
+        - name: Compile release binaries
+          ansible.builtin.command:
+            argv:
+              - /usr/bin/cargo-1.91
+              - build
+              - --release
+              - --locked
+              - --bin
+              - "{{ item.name }}"
+              - --target-dir
+              - "{{ niri_cache }}/{{ item.revision }}/target"
+            chdir: "{{ niri_cache }}/{{ item.revision }}"
+            creates: "{{ niri_cache }}/{{ item.revision }}/target/release/{{ item.name }}"
+          environment:
+            RUSTC: /usr/bin/rustc-1.91
+          loop: "{{ niri_projects }}"
+
+    - name: Install release binaries
+      ansible.builtin.copy:
+        src: "{{ niri_cache }}/{{ item.revision }}/target/release/{{ item.name }}"
+        dest: "/usr/local/bin/{{ item.name }}"
+        remote_src: true
+        owner: root
+        group: root
+        mode: '0755'
+      loop: "{{ niri_projects }}"
+
+    - name: Install upstream session files
+      ansible.builtin.copy:
+        src: "{{ niri_resources }}/{{ item.src }}"
+        dest: "{{ item.dest }}"
+        remote_src: true
+        owner: root
+        group: root
+        mode: "{{ item.mode | default('0644') }}"
+      loop:
+        - {src: niri-session, dest: /usr/local/bin/niri-session, mode: '0755'}
+        - {src: niri.desktop, dest: /usr/share/wayland-sessions/niri.desktop}
+        - {src: niri-portals.conf, dest: /usr/share/xdg-desktop-portal/niri-portals.conf}
+        - {src: niri.service, dest: /etc/systemd/user/niri.service}
+        - {src: niri-shutdown.target, dest: /etc/systemd/user/niri-shutdown.target}
+
+    - name: Validate installed Niri against the upstream configuration
+      ansible.builtin.command:
+        argv: [/usr/local/bin/niri, validate, --config, "{{ niri_resources }}/default-config.kdl"]
+      changed_when: false
+
+    - name: Verify session launcher syntax
+      ansible.builtin.command:
+        argv: [/bin/sh, -n, /usr/local/bin/niri-session]
+      changed_when: false
+
+    - name: Enable Wayland in GDM
+      community.general.ini_file:
+        path: /etc/gdm3/custom.conf
+        section: daemon
+        option: WaylandEnable
+        value: 'true'
+        no_extra_spaces: true
+        create: false

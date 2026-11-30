@@ -23,8 +23,8 @@
 
 - name: Set desktop user paths
   set_fact:
-    beeper_home: "{{ getent_passwd[user_name][4] }}"
-    beeper_runtime: "/run/user/{{ getent_passwd[user_name][1] }}"
+    beeper_home: "{{ ansible_facts.getent_passwd[user_name][4] }}"
+    beeper_runtime: "/run/user/{{ ansible_facts.getent_passwd[user_name][1] }}"
 
 - name: Create user directories
   become_user: '{{ user_name }}'

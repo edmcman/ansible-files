@@ -16,6 +16,10 @@ It is important to use the `-K` flag with `ansible-playbook` instead of running
 as root, or the dconf configuration changes will not be applied to the correct
 user's profile.
 
+On Ubuntu 24.04, install the optional Niri session with
+`ansible-playbook --connection=local -i localhost, local.yml --tags niri -K`.
+Reboot when convenient, then choose Niri from the GDM session menu.
+
 # TODO
 
 * AppImageLauncher? https://github.com/TheAssassin/AppImageLauncher/wiki/Install-on-Ubuntu-or-Debian
