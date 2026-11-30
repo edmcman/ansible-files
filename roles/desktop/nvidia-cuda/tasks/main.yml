@@ -3,6 +3,17 @@
     deb: "{{ cuda_keyring_deb }}"
   notify: Apt update
 
+- name: Restore missing NVIDIA CUDA source
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/cuda-{{ cuda_repo_release }}-x86_64.list
+    content: |
+      deb [signed-by=/usr/share/keyrings/cuda-archive-keyring.gpg] {{ cuda_repo_url }} /
+    owner: root
+    group: root
+    mode: '0644'
+    force: false
+  notify: Apt update
+
 - name: Flush handlers
   meta: flush_handlers
 

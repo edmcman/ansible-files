@@ -3,13 +3,6 @@ roles:
     src: https://github.com/gantsign/ansible-role-visual-studio-code
     version: 7.0.0
 
-  - src: darkwizard242.googlechrome
-    version: 3.0.0
-
-  - name: temurin # java
-    src: https://github.com/rolehippie/temurin
-    version: v2.0.0
-
   - src: geerlingguy.docker
     version: 7.1.0
 

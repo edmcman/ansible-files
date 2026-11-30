@@ -8,11 +8,14 @@
       dest: /etc/apt/keyrings/dropbox.asc
       checksum: sha256:230f13cc852501ec9226686f187232fc875cab16f8b183e62ae3594f1d77fd6d
 
-  - name: Add dropbox repo
-    ansible.builtin.apt_repository:
-      repo: "deb [arch=amd64 signed-by=/etc/apt/keyrings/dropbox.asc] http://linux.dropbox.com/{{ ansible_distribution | lower }} {{ ansible_distribution_release }} main"
-      state: present
-      filename: dropbox
+  - name: Configure Dropbox repository
+    ansible.builtin.copy:
+      dest: /etc/apt/sources.list.d/dropbox.list
+      content: |
+        deb [arch=i386,amd64 signed-by=/etc/apt/keyrings/dropbox.asc] http://linux.dropbox.com/{{ ansible_facts["distribution"] | lower }} {{ ansible_facts["distribution_release"] }} main
+      owner: root
+      group: root
+      mode: '0644'
     notify: Apt update
 
   - meta: flush_handlers

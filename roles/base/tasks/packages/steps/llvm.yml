@@ -4,16 +4,17 @@
     dest: /usr/share/keyrings/llvm-snapshot.asc
     mode: '0644'
 
-- name: Remove unscoped llvm repository
-  ansible.builtin.apt_repository:
-    repo: "deb http://apt.llvm.org/{{ansible_distribution_release}} llvm-toolchain-{{ansible_distribution_release}}-{{llvm_version}} main"
-    state: absent
-    update_cache: false
-
-- name: Add llvm repository
-  ansible.builtin.apt_repository:
-    repo: "deb [signed-by=/usr/share/keyrings/llvm-snapshot.asc] http://apt.llvm.org/{{ansible_distribution_release}} llvm-toolchain-{{ansible_distribution_release}}-{{llvm_version}} main"
-    state: present
+- name: Configure llvm apt source
+  ansible.builtin.import_tasks: "{{ role_path | default(playbook_dir ~ '/../roles/base') }}/../base/tasks/packages/steps/deb822-source.yml"
+  vars:
+    apt_source_name: llvm
+    apt_legacy_source_pattern: '^[ \t]*deb[ \t]+(?:\[[^]]+\][ \t]+)?https?://apt\.llvm\.org/\S+[ \t]+llvm-toolchain-{{ ansible_facts["distribution_release"] }}-{{ llvm_version }}[ \t]+'
+    apt_source_content: |
+      Types: deb
+      URIs: http://apt.llvm.org/{{ ansible_facts["distribution_release"] }}
+      Suites: llvm-toolchain-{{ ansible_facts["distribution_release"] }}-{{ llvm_version }}
+      Components: main
+      Signed-By: /usr/share/keyrings/llvm-snapshot.asc
 
 - name: Install llvm
   ansible.builtin.apt:

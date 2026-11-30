@@ -1,0 +1,32 @@
+- name: Find legacy apt source lists
+  ansible.builtin.find:
+    paths:
+      - /etc/apt
+      - /etc/apt/sources.list.d
+    patterns: '*.list'
+    contains: "{{ apt_legacy_source_pattern }}"
+  register: apt_legacy_source_lists
+
+- name: Write apt source
+  ansible.builtin.copy:
+    dest: "/etc/apt/sources.list.d/{{ apt_source_name }}.sources"
+    content: "{{ apt_source_content }}"
+    owner: root
+    group: root
+    mode: '0644'
+  register: apt_source_file
+
+- name: Remove matching legacy apt entries
+  ansible.builtin.lineinfile:
+    path: "{{ item.path }}"
+    regexp: "{{ apt_legacy_source_pattern }}"
+    state: absent
+  loop: "{{ apt_legacy_source_lists.files }}"
+  loop_control:
+    label: "{{ item.path }}"
+  register: apt_legacy_source_removal
+
+- name: Refresh apt package index
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: "{{ 0 if apt_source_file is changed or apt_legacy_source_removal is changed else 3600 }}"

@@ -1,12 +1,31 @@
-- name: Install Java
-  import_role:
-    name: temurin
-  vars:
-    temurin_packages:
-      - adoptium-ca-certificates
-      - temurin-17-jdk
-      - temurin-21-jdk
-      - temurin-25-jdk
+- name: Configure Temurin
+  tags: [temurin]
+  block:
+    - name: Download Adoptium signing key
+      ansible.builtin.get_url:
+        url: https://packages.adoptium.net/artifactory/api/gpg/key/public
+        dest: /usr/share/keyrings/adoptium-archive-keyring.asc
+        mode: '0644'
+
+    - name: Configure Adoptium apt source
+      ansible.builtin.import_tasks: "{{ role_path }}/../base/tasks/packages/steps/deb822-source.yml"
+      vars:
+        apt_source_name: adoptium
+        apt_legacy_source_pattern: '^[ \t]*deb[ \t]+(?:\[[^]]+\][ \t]+)?https?://packages\.adoptium\.net/artifactory/deb/?[ \t]+'
+        apt_source_content: |
+          Types: deb
+          URIs: https://packages.adoptium.net/artifactory/deb
+          Suites: {{ ansible_facts["distribution_release"] }}
+          Components: main
+          Signed-By: /usr/share/keyrings/adoptium-archive-keyring.asc
+
+    - name: Install Temurin packages
+      ansible.builtin.apt:
+        name:
+          - adoptium-ca-certificates
+          - temurin-17-jdk
+          - temurin-21-jdk
+          - temurin-25-jdk
 
 - name: Set JAVA_HOME
   lineinfile:

@@ -11,23 +11,18 @@
     mode: '0644'
   notify: Apt update
 
-- name: Configure Mattermost apt repository
-  ansible.builtin.apt_repository:
-    repo: 'deb [arch=amd64 signed-by=/etc/apt/keyrings/mattermost.asc] https://deb.packages.mattermost.com stable main'
-    filename: mattermost-desktop
-    state: present
-    update_cache: false
-  notify: Apt update
-
-- name: Remove the old Mattermost repository entry
-  ansible.builtin.apt_repository:
-    repo: 'deb [arch=amd64 signed-by=/etc/apt/keyrings/mattermost.asc] https://deb.packages.mattermost.com {{ ansible_distribution_release }} main'
-    state: absent
-    update_cache: false
-  notify: Apt update
-
-- name: Apply Mattermost repository changes
-  ansible.builtin.meta: flush_handlers
+- name: Configure mattermost-desktop apt source
+  ansible.builtin.import_tasks: "{{ role_path | default(playbook_dir ~ '/../roles/base') }}/../base/tasks/packages/steps/deb822-source.yml"
+  vars:
+    apt_source_name: mattermost-desktop
+    apt_legacy_source_pattern: '^[ \t]*deb[ \t]+(?:\[[^]]+\][ \t]+)?https?://deb\.packages\.mattermost\.com/?[ \t]+'
+    apt_source_content: |
+      Types: deb
+      URIs: https://deb.packages.mattermost.com
+      Suites: stable
+      Components: main
+      Architectures: amd64
+      Signed-By: /etc/apt/keyrings/mattermost.asc
 
 - name: Install Mattermost desktop
   ansible.builtin.apt:

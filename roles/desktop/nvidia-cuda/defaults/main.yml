@@ -1,4 +1,6 @@
-cuda_keyring_deb: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-keyring_1.1-1_all.deb
+cuda_repo_release: ubuntu{{ ansible_distribution_version | replace('.', '') }}
+cuda_repo_url: https://developer.download.nvidia.com/compute/cuda/repos/{{ cuda_repo_release }}/x86_64/
+cuda_keyring_deb: "{{ cuda_repo_url }}cuda-keyring_1.1-1_all.deb"
 
 cuda_toolkit_version: 12-4
 

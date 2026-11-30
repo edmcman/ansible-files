@@ -42,7 +42,15 @@
       ansible.builtin.meta: flush_handlers
 
 - name: Install VS Code
-  import_role:
+  ansible.builtin.apt:
+    name: "{{ visual_studio_code_package ~ (('=' ~ visual_studio_code_version) if visual_studio_code_version else '') }}"
+
+- name: Install VS Code extensions
+  ansible.builtin.import_role:
     name: gantsign.visual-studio-code
-  vars:
-    visual_studio_code_skip_add_repo: true
+    tasks_from: install-extensions
+
+- name: Configure VS Code user settings
+  ansible.builtin.import_role:
+    name: gantsign.visual-studio-code
+    tasks_from: write-settings

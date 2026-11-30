@@ -4,18 +4,13 @@
     dest: /usr/share/keyrings/cran-ubuntu.asc
     mode: '0644'
 
-- name: Remove unscoped CRAN repository
-  ansible.builtin.apt_repository:
-    repo: "deb https://cloud.r-project.org/bin/linux/ubuntu {{ ansible_distribution_release }}-cran40/"
-    state: absent
-    update_cache: false
-
-- name: Add CRAN repository
-  ansible.builtin.apt_repository:
-    repo: "deb [signed-by=/usr/share/keyrings/cran-ubuntu.asc] https://cloud.r-project.org/bin/linux/ubuntu {{ ansible_distribution_release }}-cran40/"
-    filename: "archive_uri-https_cloud_r-project_org_bin_linux_ubuntu-{{ ansible_distribution_release }}"
-    update_cache: false
-
-- name: Refresh apt package index
-  ansible.builtin.apt:
-    update_cache: true
+- name: Configure cran apt source
+  ansible.builtin.import_tasks: "{{ role_path | default(playbook_dir ~ '/../roles/base') }}/../base/tasks/packages/steps/deb822-source.yml"
+  vars:
+    apt_source_name: cran
+    apt_legacy_source_pattern: '^[ \t]*deb[ \t]+(?:\[[^]]+\][ \t]+)?https?://cloud\.r-project\.org/bin/linux/ubuntu/?[ \t]+{{ ansible_facts["distribution_release"] }}-cran40/(?:[ \t]|$)'
+    apt_source_content: |
+      Types: deb
+      URIs: https://cloud.r-project.org/bin/linux/ubuntu
+      Suites: {{ ansible_facts["distribution_release"] }}-cran40/
+      Signed-By: /usr/share/keyrings/cran-ubuntu.asc

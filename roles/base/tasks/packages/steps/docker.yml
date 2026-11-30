@@ -1,6 +1,33 @@
+- name: Configure Docker apt repository
+  when: ansible_facts["os_family"] == 'Debian'
+  block:
+    - name: Download Docker signing key
+      ansible.builtin.get_url:
+        url: "{{ docker_apt_gpg_key }}"
+        dest: /usr/share/keyrings/docker.asc
+        mode: '0644'
+        checksum: "{{ docker_apt_gpg_key_checksum | default(omit) }}"
+
+    - name: Configure Docker apt source
+      ansible.builtin.import_tasks: "{{ role_path }}/tasks/packages/steps/deb822-source.yml"
+      vars:
+        apt_source_name: "{{ docker_apt_filename }}"
+        apt_legacy_source_pattern: '^[ \t]*deb[ \t]+(?:\[[^]]+\][ \t]+)?{{ docker_apt_uri | regex_escape }}/?[ \t]+'
+        apt_source_content: |
+          Types: deb
+          URIs: {{ docker_apt_uri }}
+          Suites: {{ ansible_facts["distribution_release"] }}
+          Components: {{ docker_apt_release_channel }}
+          Architectures: {{ docker_apt_arch }}
+          Signed-By: /usr/share/keyrings/docker.asc
+  vars:
+    docker_apt_uri: "{{ docker_repo_url }}/{{ docker_apt_ansible_distribution | lower }}"
+
 - name: Docker
   import_role:
     name: geerlingguy.docker
+  vars:
+    docker_add_repo: "{{ ansible_facts['os_family'] != 'Debian' }}"
 
 - name: Add user to docker group
   user:
