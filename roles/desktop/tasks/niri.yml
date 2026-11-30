@@ -133,6 +133,7 @@
             mode: '0644'
           loop:
             - niri-launchers.kdl
+            - niri-workspaces.kdl
             - niri-window-search.sh
 
         - name: Include Niri launcher shortcuts
@@ -140,6 +141,12 @@
             path: "{{ niri_config_dir }}/config.kdl"
             marker: "// {mark} ANSIBLE MANAGED NIRI LAUNCHERS"
             block: include "niri-launchers.kdl"
+
+        - name: Include Niri workspaces
+          ansible.builtin.blockinfile:
+            path: "{{ niri_config_dir }}/config.kdl"
+            marker: "// {mark} ANSIBLE MANAGED NIRI WORKSPACES"
+            block: include "niri-workspaces.kdl"
 
     - name: Install release binaries
       ansible.builtin.copy:

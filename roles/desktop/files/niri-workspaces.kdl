@@ -1,0 +1,21 @@
+workspace "chat" {
+    open-on-output "DVI-I-2"
+}
+
+workspace "scratch"
+
+window-rule {
+    match app-id=r#"(?i)^(com\.mattermost\.desktop|mattermost)$"#
+    match app-id=r#"^(chrome-|crx_)famdcdojlmjefmhdpbpmekhodagkodei(-Default)?$"#
+    open-on-workspace "chat"
+}
+
+window-rule {
+    match app-id=r#"(?i)^(zstray[0-9]*|beeper)$"#
+    open-on-workspace "scratch"
+    open-focused false
+}
+
+binds {
+    Mod+Shift+S { focus-workspace "scratch"; }
+}
