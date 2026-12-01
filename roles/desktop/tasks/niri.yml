@@ -111,6 +111,12 @@
             regexp: '^([ \t]*)(spawn-at-startup[ \t]+"waybar"[ \t]*(?://[^\n]*)?)$'
             replace: '\1// \2'
 
+        - name: Use the system terminal for Niri's default terminal shortcut
+          ansible.builtin.replace:
+            path: "{{ niri_config_dir }}/config.kdl"
+            regexp: '^([ \t]*Mod\+T[ \t]+)hotkey-overlay-title="Open a Terminal: alacritty"([ \t]+\{[ \t]*spawn )"alacritty"'
+            replace: '\g<1>hotkey-overlay-title="Open a Terminal"\g<2>"x-terminal-emulator"'
+
         - name: Customize Niri navigation and movement shortcuts
           ansible.builtin.replace:
             path: "{{ niri_config_dir }}/config.kdl"
