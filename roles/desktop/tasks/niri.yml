@@ -33,6 +33,7 @@
       - waybar
       - wdisplays
       - swaylock
+      - swayidle
       - playerctl
       - brightnessctl
     state: present
@@ -117,14 +118,22 @@
             regexp: '^([ \t]*Mod\+T[ \t]+)hotkey-overlay-title="Open a Terminal: alacritty"([ \t]+\{[ \t]*spawn )"alacritty"'
             replace: '\g<1>hotkey-overlay-title="Open a Terminal"\g<2>"x-terminal-emulator"'
 
+        - name: Power off the monitors after locking Niri
+          ansible.builtin.replace:
+            path: "{{ niri_config_dir }}/config.kdl"
+            regexp: '^([ \t]*(?:Super\+Alt\+L|Mod\+L))[ \t]+(?:hotkey-overlay-title="Lock the Screen: swaylock"[ \t]+)?\{[ \t]*(?:spawn "swaylock"|focus-column-right);[ \t]*\}'
+            replace: '\g<1> repeat=false hotkey-overlay-title="Lock and power off monitors" { spawn-sh "swaylock -f && niri msg action power-off-monitors"; }'
+
         - name: Customize Niri navigation and movement shortcuts
           ansible.builtin.replace:
             path: "{{ niri_config_dir }}/config.kdl"
-            regexp: '^([ \t]*{{ item.key }}[ \t]+\{[ \t]*){{ item.old }}(;.*)$'
+            regexp: '^([ \t]*{{ item.key }}[ \t]+\{[ \t]*)(?:{{ item.old }})(;.*)$'
             replace: '\g<1>{{ item.new }}\g<2>'
           loop:
             - {key: 'Mod\+Left', old: focus-column-left, new: focus-column-or-monitor-left}
             - {key: 'Mod\+Right', old: focus-column-right, new: focus-column-or-monitor-right}
+            - {key: 'Mod\+J', old: 'focus-window-down|focus-column-or-monitor-right', new: focus-column-or-monitor-left}
+            - {key: 'Mod\+K', old: focus-window-up, new: focus-column-or-monitor-right}
             - {key: 'Mod\+Up', old: focus-window-up, new: focus-window-or-monitor-up}
             - {key: 'Mod\+Down', old: focus-window-down, new: focus-window-or-monitor-down}
             - {key: 'Mod\+Ctrl\+Left', old: move-column-left, new: consume-or-expel-window-left}
@@ -178,6 +187,17 @@
         - {src: niri-portals.conf, dest: /usr/share/xdg-desktop-portal/niri-portals.conf}
         - {src: niri.service, dest: /etc/systemd/user/niri.service}
         - {src: niri-shutdown.target, dest: /etc/systemd/user/niri-shutdown.target}
+
+    - name: Install the Niri idle service
+      ansible.builtin.copy:
+        src: niri-idle.service
+        dest: /etc/systemd/user/niri-idle.service
+        mode: '0644'
+
+    - name: Enable the idle service for Niri sessions
+      ansible.builtin.command:
+        argv: [systemctl, --global, enable, niri-idle.service]
+        creates: /etc/systemd/user/niri.service.wants/niri-idle.service
 
     - name: Validate installed Niri against the upstream configuration
       ansible.builtin.command:

@@ -1,0 +1,12 @@
+[Unit]
+Description=Lock and power off displays when Niri is idle
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/swayidle -w timeout 300 "swaylock -f" timeout 301 "niri msg action power-off-monitors" before-sleep "swaylock -f"
+Restart=on-failure
+
+[Install]
+WantedBy=niri.service
