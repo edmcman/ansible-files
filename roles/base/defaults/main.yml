@@ -5,6 +5,7 @@ dyalog_deb: https://www.dyalog.com/uploads/php/download.dyalog.com/download.php?
 ride_deb: https://github.com/Dyalog/ride/releases/download/v4.5.4100/ride-4.5.4100-1_amd64.deb
 
 git_prefs:
+  - { name: init.defaultBranch, value: main }
   - { name: pull.ff, value: only }
   - { name: core.editor, value: 'code --wait' }
   # Desktop role overrides this with libsecret helper but using an Ansible
