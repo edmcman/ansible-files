@@ -27,6 +27,7 @@
       - xdg-desktop-portal-gnome
       - xdg-desktop-portal-gtk
       - gnome-keyring
+      - lxqt-policykit
       - alacritty
       - fuzzel
       - jq
@@ -207,16 +208,20 @@
         - {src: niri.service, dest: /etc/systemd/user/niri.service}
         - {src: niri-shutdown.target, dest: /etc/systemd/user/niri-shutdown.target}
 
-    - name: Install the Niri idle service
+    - name: Install Niri user services
       ansible.builtin.copy:
-        src: niri-idle.service
-        dest: /etc/systemd/user/niri-idle.service
+        src: "{{ item }}"
+        dest: "/etc/systemd/user/{{ item }}"
         mode: '0644'
+      loop: &niri_user_services
+        - niri-idle.service
+        - niri-polkit-agent.service
 
-    - name: Enable the idle service for Niri sessions
+    - name: Enable user services for Niri sessions
       ansible.builtin.command:
-        argv: [systemctl, --global, enable, niri-idle.service]
-        creates: /etc/systemd/user/niri.service.wants/niri-idle.service
+        argv: [systemctl, --global, enable, "{{ item }}"]
+        creates: "/etc/systemd/user/niri.service.wants/{{ item }}"
+      loop: *niri_user_services
 
     - name: Validate installed Niri against the upstream configuration
       ansible.builtin.command:
