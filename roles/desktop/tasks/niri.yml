@@ -118,6 +118,19 @@
             regexp: '^([ \t]*)(?:// )?focus-follows-mouse max-scroll-amount="0%"[ \t]*$'
             replace: '\g<1>focus-follows-mouse max-scroll-amount="15%"'
 
+        - name: Make the Niri tab indicator easier to see
+          ansible.builtin.blockinfile:
+            path: "{{ niri_config_dir }}/config.kdl"
+            insertafter: '^layout \{$'
+            marker: "    // {mark} ANSIBLE MANAGED NIRI TAB INDICATOR"
+            block: |2
+                  tab-indicator {
+                      place-within-column
+                      width 12
+                      length total-proportion=1.0
+                      inactive-color "#a8a8a8"
+                  }
+
         - name: Use the system terminal for Niri's default terminal shortcut
           ansible.builtin.replace:
             path: "{{ niri_config_dir }}/config.kdl"
