@@ -1,8 +1,14 @@
 workspace "chat" {
-    open-on-output "DVI-I-2"
+    open-on-output "DVI-I-1"
 }
 
-workspace "scratch"
+workspace "scratch" {
+    open-on-output "DVI-I-1"
+}
+
+workspace "browser" {
+    open-on-output "DVI-I-2"
+}
 
 window-rule {
     match app-id=r#"(?i)^(com\.mattermost\.desktop|mattermost)$"#

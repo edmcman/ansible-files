@@ -112,6 +112,12 @@
             regexp: '^([ \t]*)(spawn-at-startup[ \t]+"waybar"[ \t]*(?://[^\n]*)?)$'
             replace: '\1// \2'
 
+        - name: Enable focus follows mouse in Niri
+          ansible.builtin.replace:
+            path: "{{ niri_config_dir }}/config.kdl"
+            regexp: '^([ \t]*)(?:// )?focus-follows-mouse max-scroll-amount="0%"[ \t]*$'
+            replace: '\g<1>focus-follows-mouse max-scroll-amount="15%"'
+
         - name: Use the system terminal for Niri's default terminal shortcut
           ansible.builtin.replace:
             path: "{{ niri_config_dir }}/config.kdl"
