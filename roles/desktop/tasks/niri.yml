@@ -132,6 +132,12 @@
                       inactive-color "#a8a8a8"
                   }
 
+        - name: Copy Niri screenshots to the clipboard without saving them
+          ansible.builtin.replace:
+            path: "{{ niri_config_dir }}/config.kdl"
+            regexp: '^screenshot-path "[^"\n]*"[ \t]*$'
+            replace: 'screenshot-path null'
+
         - name: Use the system terminal for Niri's default terminal shortcut
           ansible.builtin.replace:
             path: "{{ niri_config_dir }}/config.kdl"
