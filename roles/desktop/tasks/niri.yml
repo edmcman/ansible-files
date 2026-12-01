@@ -183,6 +183,15 @@
             marker: "// {mark} ANSIBLE MANAGED NIRI WORKSPACES"
             block: include "niri-workspaces.kdl"
 
+        - name: Use software cursors in Niri to prevent DisplayLink cursor jumps
+          ansible.builtin.blockinfile:
+            path: "{{ niri_config_dir }}/config.kdl"
+            marker: "// {mark} ANSIBLE MANAGED NIRI SOFTWARE CURSORS"
+            block: |
+              debug {
+                  disable-cursor-plane
+              }
+
     - name: Install release binaries
       ansible.builtin.copy:
         src: "{{ niri_cache }}/{{ item.revision }}/target/release/{{ item.name }}"
