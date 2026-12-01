@@ -18,6 +18,7 @@ window-rule {
 
 window-rule {
     match app-id=r#"(?i)^(zstray[0-9]*|beeper)$"#
+    match app-id=r#"^(chrome-|crx_)ljkhappolbegailpnhfgnfjeknfpalmh(-Default)?$"#
     open-on-workspace "scratch"
     open-focused false
 }
