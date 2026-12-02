@@ -164,6 +164,8 @@
             - {key: 'Mod\+Down', old: 'focus-window-down|focus-window-or-monitor-down', new: focus-window-or-workspace-down}
             - {key: 'Mod\+Ctrl\+Left', old: move-column-left, new: consume-or-expel-window-left}
             - {key: 'Mod\+Ctrl\+Right', old: move-column-right, new: consume-or-expel-window-right}
+            - {key: 'Mod\+Ctrl\+Up', old: move-window-up, new: move-window-up-or-to-workspace-up}
+            - {key: 'Mod\+Ctrl\+Down', old: move-window-down, new: move-window-down-or-to-workspace-down}
             - {key: 'Mod\+BracketLeft', old: consume-or-expel-window-left, new: move-column-left}
             - {key: 'Mod\+BracketRight', old: consume-or-expel-window-right, new: move-column-right}
 
