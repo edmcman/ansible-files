@@ -24,6 +24,11 @@ window-rule {
 }
 
 window-rule {
+    match app-id=r#"(?i)^zstray[0-9]*$"#
+    open-floating false
+}
+
+window-rule {
     match app-id="^(Personal|Work|google-chrome)$"
     open-on-workspace "browser"
 }
