@@ -155,6 +155,8 @@
             path: "{{ niri_config_dir }}/config.kdl"
             regexp: '^([ \t]*{{ item.key }}[ \t]+\{[ \t]*)(?:{{ item.old }})(;.*)$'
             replace: '\g<1>{{ item.new }}\g<2>'
+          vars:
+            consume_or_move: 'spawn "sh" "{{ niri_config_dir }}/niri-consume-or-move.sh"'
           loop:
             - {key: 'Mod\+Left', old: focus-column-left, new: focus-column-or-monitor-left}
             - {key: 'Mod\+Right', old: focus-column-right, new: focus-column-or-monitor-right}
@@ -162,8 +164,14 @@
             - {key: 'Mod\+K', old: focus-window-up, new: focus-column-or-monitor-right}
             - {key: 'Mod\+Up', old: 'focus-window-up|focus-window-or-monitor-up', new: focus-window-or-workspace-up}
             - {key: 'Mod\+Down', old: 'focus-window-down|focus-window-or-monitor-down', new: focus-window-or-workspace-down}
-            - {key: 'Mod\+Ctrl\+Left', old: move-column-left, new: consume-or-expel-window-left}
-            - {key: 'Mod\+Ctrl\+Right', old: move-column-right, new: consume-or-expel-window-right}
+            - {key: 'Mod\+Ctrl\+Left', old: 'move-column-left|consume-or-expel-window-left', new: '{{ consume_or_move }} "left"'}
+            - {key: 'Mod\+Ctrl\+Right', old: 'move-column-right|consume-or-expel-window-right', new: '{{ consume_or_move }} "right"'}
+            - {key: 'Mod\+Ctrl\+J', old: move-window-down, new: '{{ consume_or_move }} "left"'}
+            - {key: 'Mod\+Ctrl\+K', old: move-window-up, new: '{{ consume_or_move }} "right"'}
+            - {key: 'Mod\+Shift\+J', old: focus-monitor-down, new: focus-monitor-left}
+            - {key: 'Mod\+Shift\+K', old: focus-monitor-up, new: focus-monitor-right}
+            - {key: 'Mod\+Shift\+Ctrl\+J', old: move-column-to-monitor-down, new: move-column-to-monitor-left}
+            - {key: 'Mod\+Shift\+Ctrl\+K', old: move-column-to-monitor-up, new: move-column-to-monitor-right}
             - {key: 'Mod\+Ctrl\+Up', old: move-window-up, new: move-window-up-or-to-workspace-up}
             - {key: 'Mod\+Ctrl\+Down', old: move-window-down, new: move-window-down-or-to-workspace-down}
             - {key: 'Mod\+BracketLeft', old: consume-or-expel-window-left, new: move-column-left}
@@ -178,6 +186,7 @@
             - niri-launchers.kdl
             - niri-workspaces.kdl
             - niri-window-search.sh
+            - niri-consume-or-move.sh
 
         - name: Include Niri launcher shortcuts
           ansible.builtin.blockinfile:
