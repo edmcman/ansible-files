@@ -160,8 +160,8 @@
             - {key: 'Mod\+Right', old: focus-column-right, new: focus-column-or-monitor-right}
             - {key: 'Mod\+J', old: 'focus-window-down|focus-column-or-monitor-right', new: focus-column-or-monitor-left}
             - {key: 'Mod\+K', old: focus-window-up, new: focus-column-or-monitor-right}
-            - {key: 'Mod\+Up', old: focus-window-up, new: focus-window-or-monitor-up}
-            - {key: 'Mod\+Down', old: focus-window-down, new: focus-window-or-monitor-down}
+            - {key: 'Mod\+Up', old: 'focus-window-up|focus-window-or-monitor-up', new: focus-window-or-workspace-up}
+            - {key: 'Mod\+Down', old: 'focus-window-down|focus-window-or-monitor-down', new: focus-window-or-workspace-down}
             - {key: 'Mod\+Ctrl\+Left', old: move-column-left, new: consume-or-expel-window-left}
             - {key: 'Mod\+Ctrl\+Right', old: move-column-right, new: consume-or-expel-window-right}
             - {key: 'Mod\+BracketLeft', old: consume-or-expel-window-left, new: move-column-left}
