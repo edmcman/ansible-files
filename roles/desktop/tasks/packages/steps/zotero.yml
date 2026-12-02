@@ -1,0 +1,28 @@
+- name: Install Zotero from Flathub
+  ansible.builtin.import_tasks: roles/desktop/tasks/packages/steps/flathub-app.yml
+  vars:
+    flatpak_app: org.zotero.Zotero
+
+- name: Check for the system Zscaler root certificate
+  ansible.builtin.stat:
+    path: /usr/local/share/ca-certificates/ZscalerRoot0.crt
+    follow: true
+  register: zotero_zscaler_ca
+
+- name: Configure Zotero to trust the system Zscaler root certificate
+  when: zotero_zscaler_ca.stat.isreg | default(false)
+  block:
+    - name: Install NSS certificate tools
+      ansible.builtin.apt:
+        name: libnss3-tools
+        state: present
+
+    - name: Import the Zscaler root into the Zotero profile
+      ansible.builtin.script: zotero-trust-zscaler.py {{ zotero_zscaler_ca.stat.path | quote }}
+      args:
+        executable: /usr/bin/python3
+      become_user: '{{ user_name }}'
+      environment:
+        HOME: '{{ flatpak_home }}'
+      register: zotero_certificate
+      changed_when: "'Imported Zscaler Root CA' in zotero_certificate.stdout"
