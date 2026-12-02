@@ -191,6 +191,15 @@
             marker: "// {mark} ANSIBLE MANAGED NIRI WORKSPACES"
             block: include "niri-workspaces.kdl"
 
+        - name: Render Java apps correctly under xwayland-satellite
+          ansible.builtin.blockinfile:
+            path: "{{ niri_config_dir }}/config.kdl"
+            marker: "// {mark} ANSIBLE MANAGED NIRI JAVA"
+            block: |
+              environment {
+                  _JAVA_AWT_WM_NONREPARENTING "1"
+              }
+
         - name: Use software cursors in Niri to prevent DisplayLink cursor jumps
           ansible.builtin.blockinfile:
             path: "{{ niri_config_dir }}/config.kdl"
