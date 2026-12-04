@@ -1,15 +1,17 @@
-workspace "chat" {
-    open-on-output "DVI-I-1"
+{% for name, pos in niri_outputs.items() %}
+output "{{ name }}" {
+    position x={{ pos.x }} y={{ pos.y }}
 }
 
-workspace "scratch" {
-    open-on-output "DVI-I-1"
+{% endfor %}
+{% for ws in ['chat', 'scratch', 'browser'] %}
+workspace "{{ ws }}" {
+{% if ws in niri_workspace_outputs %}
+    open-on-output "{{ niri_workspace_outputs[ws] }}"
+{% endif %}
 }
 
-workspace "browser" {
-    open-on-output "DVI-I-2"
-}
-
+{% endfor %}
 window-rule {
     match app-id=r#"(?i)^(com\.mattermost\.desktop|mattermost)$"#
     match app-id=r#"^(chrome-|crx_)famdcdojlmjefmhdpbpmekhodagkodei(-Default)?$"#

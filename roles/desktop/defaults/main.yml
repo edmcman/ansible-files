@@ -57,3 +57,6 @@ dconf_settings:
 bookmarks:
   - Papers
   - Projects
+
+niri_outputs: {}
+niri_workspace_outputs: {}

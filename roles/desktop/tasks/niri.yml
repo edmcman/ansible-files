@@ -184,7 +184,6 @@
             mode: '0644'
           loop:
             - niri-launchers.kdl
-            - niri-workspaces.kdl
             - niri-window-search.sh
             - niri-consume-or-move.sh
 
@@ -193,6 +192,12 @@
             path: "{{ niri_config_dir }}/config.kdl"
             marker: "// {mark} ANSIBLE MANAGED NIRI LAUNCHERS"
             block: include "niri-launchers.kdl"
+
+        - name: Install Niri workspaces
+          ansible.builtin.template:
+            src: niri-workspaces.kdl.j2
+            dest: "{{ niri_config_dir }}/niri-workspaces.kdl"
+            mode: '0644'
 
         - name: Include Niri workspaces
           ansible.builtin.blockinfile:
