@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.request
 
 URL = 'https://api.beeper.com/desktop/download/linux/x64/stable/com.automattic.beeper.desktop'
@@ -141,8 +142,9 @@ def update():
                                 'Quit Beeper to install the update.'], check=True)
                 marker.parent.mkdir(parents=True, exist_ok=True)
                 marker.touch()
-            print('Beeper is running; update pending')
-            return
+            print('Beeper is running; waiting for it to exit', flush=True)
+            while running(beeper()):
+                time.sleep(10)
         print(gear('--update', app['path'], '-y'), end='')
         updated = beeper()
         autostart(updated)
