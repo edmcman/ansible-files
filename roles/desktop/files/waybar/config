@@ -1,0 +1,25 @@
+{
+    "include": "/etc/xdg/waybar/config",
+    "modules-left": [],
+    "modules-center": [],
+    "modules-right": ["idle_inhibitor", "pulseaudio", "network", "cpu", "memory", "temperature", "backlight", "battery", "clock", "tray", "custom/notification"],
+    "custom/notification": {
+        "tooltip": false,
+        "format": "{icon}",
+        "format-icons": {
+            "notification": "<span foreground='#ff6b6b'></span>",
+            "none": "",
+            "dnd-notification": "<span foreground='#ff6b6b'></span>",
+            "dnd-none": "",
+            "inhibited-notification": "<span foreground='#ff6b6b'></span>",
+            "inhibited-none": "",
+            "dnd-inhibited-notification": "<span foreground='#ff6b6b'></span>",
+            "dnd-inhibited-none": ""
+        },
+        "return-type": "json",
+        "exec": "swaync-client -swb",
+        "on-click": "swaync-client -t -sw",
+        "on-click-right": "swaync-client -d -sw",
+        "escape": true
+    }
+}

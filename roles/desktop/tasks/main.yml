@@ -28,7 +28,7 @@
 - import_tasks: roles/desktop/tasks/packages/steps/alacritty.yml
   tags: [alacritty]
 - import_tasks: roles/desktop/tasks/niri.yml
-  tags: [niri, never]
+  tags: [niri]
   when: ansible_facts.distribution == 'Ubuntu' and ansible_facts.distribution_version == '24.04'
 
 

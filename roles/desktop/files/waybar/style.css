@@ -1,0 +1,5 @@
+@import url("/etc/xdg/waybar/style.css");
+
+#custom-notification {
+    padding: 0 10px;
+}

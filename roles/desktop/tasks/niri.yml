@@ -32,6 +32,7 @@
       - fuzzel
       - jq
       - waybar
+      - sway-notification-center
       - wdisplays
       - swaylock
       - swayidle
@@ -192,6 +193,12 @@
             path: "{{ niri_config_dir }}/config.kdl"
             marker: "// {mark} ANSIBLE MANAGED NIRI LAUNCHERS"
             block: include "niri-launchers.kdl"
+
+        - name: Install the Niri Waybar config
+          ansible.builtin.copy:
+            src: waybar/
+            dest: "{{ ansible_facts.getent_passwd[user_name][4] }}/.config/waybar/"
+            mode: '0644'
 
         - name: Install Niri workspaces
           ansible.builtin.template:

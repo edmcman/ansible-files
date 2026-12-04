@@ -7,6 +7,7 @@ binds {
     Mod+Shift+Space repeat=false hotkey-overlay-title="Search open windows" {
         spawn-sh r#"exec sh "${XDG_CONFIG_HOME:-$HOME/.config}/niri/niri-window-search.sh""#
     }
+    Mod+N repeat=false hotkey-overlay-title="Show notifications" { spawn "swaync-client" "-t" "-sw"; }
     Mod+Shift+Comma { focus-monitor-previous; }
     Mod+Shift+Period { focus-monitor-next; }
 }
