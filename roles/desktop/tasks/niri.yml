@@ -280,6 +280,35 @@
         argv: [/bin/sh, -n, /usr/local/bin/niri-session]
       changed_when: false
 
+    - name: Renew Kerberos tickets when unlocking swaylock
+      when: kerberos_principal is defined
+      block:
+        # pam_krb5 only renews the cache named by KRB5CCNAME, which the Niri session otherwise leaves unset.
+        - name: Point the desktop user's session at their Kerberos ticket cache
+          become: true
+          become_user: "{{ user_name }}"
+          vars:
+            environment_d: "{{ ansible_facts.getent_passwd[user_name][4] }}/.config/environment.d"
+          block:
+            - name: Create the user's environment.d
+              ansible.builtin.file:
+                path: "{{ environment_d }}"
+                state: directory
+                mode: '0755'
+
+            - name: Set KRB5CCNAME for the user's systemd session
+              ansible.builtin.copy:
+                content: "KRB5CCNAME=FILE:/tmp/krb5cc_{{ ansible_facts.getent_passwd[user_name][1] }}\n"
+                dest: "{{ environment_d }}/50-krb5.conf"
+                mode: '0644'
+
+        - name: Add pam_krb5 to swaylock
+          ansible.builtin.blockinfile:
+            path: /etc/pam.d/swaylock
+            marker: "# {mark} ANSIBLE MANAGED KERBEROS"
+            block: |
+              auth optional pam_krb5.so use_first_pass minimum_uid=1000 alt_auth_map={{ kerberos_principal }} only_alt_auth
+
     - name: Enable Wayland in GDM
       community.general.ini_file:
         path: /etc/gdm3/custom.conf
