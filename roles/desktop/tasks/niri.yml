@@ -200,6 +200,13 @@
             dest: "{{ ansible_facts.getent_passwd[user_name][4] }}/.config/waybar/"
             mode: '0644'
 
+        - name: Remove legacy Niri connector position overrides
+          ansible.builtin.replace:
+            path: "{{ niri_config_dir }}/config.kdl"
+            regexp: '(?m)^output "DVI-I-[0-9]+" \{\n(?:[ \t]*(?:position x=-?[0-9]+ y=-?[0-9]+|scale [0-9.]+)[ \t]*\n)+\}[ \t]*\n'
+            replace: ''
+          when: niri_outputs | length > 0
+
         - name: Install Niri workspaces
           ansible.builtin.template:
             src: niri-workspaces.kdl.j2
