@@ -303,6 +303,15 @@
               IFS= read -r -d '' password
               setsid -f timeout 120 kinit {{ kerberos_principal }} <<<"$password" >/dev/null 2>&1
 
+        - name: Authenticate swaylock locally before trying network authentication
+          ansible.builtin.replace:
+            path: /etc/pam.d/swaylock
+            regexp: '(?m)(?<!auth \[success=1 default=ignore\] pam_unix\.so\n)^auth include login$'
+            replace: |
+              # Skip network authentication when the local password succeeds.
+              auth [success=1 default=ignore] pam_unix.so
+              auth include login
+
         - name: Renew Kerberos tickets from swaylock without blocking unlock
           ansible.builtin.blockinfile:
             path: /etc/pam.d/swaylock
