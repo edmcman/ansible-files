@@ -303,14 +303,15 @@
               IFS= read -r -d '' password
               setsid -f timeout 120 kinit {{ kerberos_principal }} <<<"$password" >/dev/null 2>&1
 
+        # A parent jump counts a substack as one module; include expands it and only skips its first rule.
         - name: Authenticate swaylock locally before trying network authentication
           ansible.builtin.replace:
             path: /etc/pam.d/swaylock
-            regexp: '(?m)(?<!auth \[success=1 default=ignore\] pam_unix\.so\n)^auth include login$'
+            regexp: '(?m)(?:^# Skip network authentication when the local password succeeds\.\n)?(?:^auth \[success=1 default=ignore\] pam_unix\.so\n)?^auth (?:include|substack) login$\n?'
             replace: |
               # Skip network authentication when the local password succeeds.
               auth [success=1 default=ignore] pam_unix.so
-              auth include login
+              auth substack login
 
         - name: Renew Kerberos tickets from swaylock without blocking unlock
           ansible.builtin.blockinfile:
