@@ -136,7 +136,8 @@ def update():
         raise ValueError('Ambiguous Beeper update')
     marker = HOME / '.cache/beeper-update-notified'
     if updates:
-        if running(app):
+        was_running = running(app)
+        if was_running:
             if not marker.exists():
                 subprocess.run(['notify-send', 'Beeper update available',
                                 'Quit Beeper to install the update.'], check=True)
@@ -150,6 +151,10 @@ def update():
         autostart(updated)
         migrate_launchers(updated, app['desktop_id'])
         print('Beeper updated')
+        if was_running:
+            # A separate scope keeps Beeper alive after this oneshot service's cgroup is torn down.
+            subprocess.run(['systemd-run', '--user', '--scope', '--collect', '--quiet',
+                            'gtk-launch', updated['desktop_id']], check=True)
     else:
         print('Beeper is up to date')
     marker.unlink(missing_ok=True)
