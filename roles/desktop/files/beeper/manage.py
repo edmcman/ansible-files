@@ -106,6 +106,17 @@ def migrate_launchers(app, previous=None):
     return changed
 
 
+def disable_builtin_updates():
+    # Gear Lever owns updates; Beeper's own updater replaces the AppImage behind it.
+    path = HOME / '.config/BeeperTexts/config.json'
+    config = json.loads(path.read_text()) if path.exists() else {}
+    if config.get('auto_update_disabled') is True:
+        return False
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({**config, 'auto_update_disabled': True}, indent=2))
+    return True
+
+
 def setup():
     matches = apps('installed')
     changed = False
@@ -126,10 +137,13 @@ def setup():
         changed = True
     changed = autostart(app) or changed
     changed = migrate_launchers(app) or changed
+    changed = disable_builtin_updates() or changed
     print('changed' if changed else 'unchanged')
 
 
 def update():
+    # Reapplied because a running Beeper persisting its preferences writes back the config it loaded at launch.
+    disable_builtin_updates()
     app = beeper()
     updates = apps('updates')
     if len(updates) > 1 or (updates and updates[0]['path'] != app['path']):
