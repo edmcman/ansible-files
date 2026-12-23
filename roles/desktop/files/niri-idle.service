@@ -5,7 +5,7 @@ After=graphical-session.target
 Requisite=graphical-session.target
 
 [Service]
-ExecStart=/usr/bin/swayidle -w timeout 300 "swaylock -f" timeout 301 "niri msg action power-off-monitors" before-sleep "swaylock -f"
+ExecStart=/usr/bin/swayidle -w timeout 285 "notify-send -a swayidle -t 15000 -e 'Locking in 15 seconds' 'Move the mouse or press a key to stay unlocked'" timeout 300 "swaylock -f" timeout 301 "niri msg action power-off-monitors" before-sleep "swaylock -f"
 Restart=on-failure
 
 [Install]
