@@ -81,3 +81,35 @@
   copy:
     content: "{{ yubikey_piv_certificate }}"
     dest: "/home/{{ user_name }}/.eid/authorized_certificates"
+
+# pam_p11 never sees the Kerberos password, so fetch the ticket after login with one stored once by:
+#   secret-tool store --label='SEI Kerberos' service sei-kerberos user <kerberos_principal>
+- name: Get a Kerberos ticket after smartcard login
+  when: kerberos_principal is defined and kerberos_realm is defined
+  tags: [kerberos]
+  block:
+    - name: Install sei-kinit dependencies
+      apt:
+        name: [bind9-host, krb5-user, libsecret-tools]
+
+    - name: Install sei-kinit
+      copy:
+        src: sei-kinit
+        dest: /usr/local/bin/sei-kinit
+        mode: '0755'
+
+    - name: Create the autostart directory
+      become_user: "{{ user_name }}"
+      file:
+        path: "/home/{{ user_name }}/.config/autostart"
+        state: directory
+
+    - name: Run sei-kinit at login
+      become_user: "{{ user_name }}"
+      copy:
+        dest: "/home/{{ user_name }}/.config/autostart/sei-kinit.desktop"
+        content: |
+          [Desktop Entry]
+          Type=Application
+          Name=SEI Kerberos ticket
+          Exec=/usr/local/bin/sei-kinit {{ kerberos_principal }} {{ kerberos_realm }}

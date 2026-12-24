@@ -1,0 +1,9 @@
+#!/bin/sh
+# Get a ticket from the AD password kept in the keyring, for logins (YubiKey) where pam_krb5 had no password.
+klist -s && exit 0
+# At login the VPN may not be up yet. Wait for the KDC rather than retrying kinit, since a stale password could lock the account.
+timeout 300 sh -c 'until host -t SRV "_kerberos._tcp.$1" >/dev/null 2>&1; do sleep 2; done' sh "$2" || {
+    echo "No KDC found for $2 after 5 minutes" >&2
+    exit 1
+}
+secret-tool lookup service sei-kerberos user "$1" | kinit "$1@$2"
